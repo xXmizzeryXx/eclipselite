@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eclipse lite.</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&family=Raleway:wght@300;400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #b88640;
+    --gold-light: #ddb86a;
+    --gold-dim: rgba(184,134,72,0.18);
+    --bg: #0a0907;
+    --surface: #14110a;
+    --surface2: #1c1710;
+    --text: #ede8df;
+    --muted: #9a8f7e;
+    --border: rgba(184,134,72,0.22);
+  }
+
+  html, body { height: 100%; font-family: 'Raleway', sans-serif; background: var(--bg); color: var(--text); overflow: hidden; }
+
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: 0.5;
+  }
+  body::after {
+    content: ''; position: fixed; top: -20%; left: 50%; transform: translateX(-50%);
+    width: 700px; height: 400px;
+    background: radial-gradient(ellipse, rgba(184,134,72,0.07) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .shell {
+    position: relative; z-index: 1;
+    display: grid; grid-template-rows: auto 1fr 36px;
+    height: 100vh; width: 100vw;
+  }
+
+  /* ── Topbar ── */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px; border-bottom: 1px solid var(--border); gap: 16px;
+  }
+  .wordmark { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 24px; color: var(--text); letter-spacing: -1px; }
+  .wordmark span { color: var(--gold); }
+  .lite-badge {
+    background: var(--gold-dim); border: 1px solid var(--border); color: var(--gold);
+    font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    padding: 3px 8px; border-radius: 20px; margin-left: 10px; vertical-align: middle;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .quick-cloak-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-size: 14px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s;
+  }
+  .quick-cloak-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .clock { text-align: right; font-size: 12px; color: var(--muted); font-weight: 600; letter-spacing: 1px; }
+  .clock .time { font-family: 'Montserrat', sans-serif; font-size: 18px; font-weight: 700; color: var(--gold); display: block; }
+
+  /* ── Body row ── */
+  .body-row { display: flex; overflow: hidden; }
+
+  /* ── Games side ── */
+  .games-side { flex: 1; display: flex; flex-direction: column; overflow: hidden; border-right: 1px solid var(--border); }
+  .games-toolbar { display: flex; align-items: center; gap: 12px; padding: 14px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .games-count { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: auto; }
+  .games-search {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 14px; font-family: 'Raleway', sans-serif; font-size: 13px;
+    color: var(--text); outline: none; width: 220px; transition: border-color 0.2s;
+  }
+  .games-search:focus { border-color: var(--gold); }
+  .games-search::placeholder { color: var(--muted); }
+  .games-grid-wrap { flex: 1; overflow-y: auto; padding: 18px 24px; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
+  .games-grid-wrap::-webkit-scrollbar { width: 4px; }
+  .games-grid-wrap::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .game-card {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 18px 10px; cursor: pointer;
+    color: var(--text); font-weight: 600; font-size: 12px; text-align: center;
+    word-break: break-word; transition: all 0.2s ease; user-select: none;
+  }
+  .game-card i { font-size: 22px; color: var(--gold); transition: color 0.2s; }
+  .game-card:hover { background: var(--gold); color: #0a0907; border-color: var(--gold); box-shadow: 0 0 20px rgba(184,134,72,0.4); transform: translateY(-2px); }
+  .game-card:hover i { color: #0a0907; }
+  .games-empty { grid-column: 1/-1; text-align: center; color: var(--muted); font-style: italic; padding: 40px; font-size: 14px; }
+
+  /* ── Right panel ── */
+  .right-panel { width: 300px; flex-shrink: 0; display: flex; flex-direction: column; overflow: hidden; }
+  .panel-tab-bar { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .panel-tab {
+    flex: 1; padding: 14px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--muted); cursor: pointer; background: transparent;
+    border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    transition: all 0.2s; font-family: 'Montserrat', sans-serif;
+  }
+  .panel-tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .panel-body { flex: 1; overflow-y: auto; padding: 18px; scrollbar-width: thin; scrollbar-color: var(--gold) transparent; }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .cl-item { padding: 14px; background: var(--surface2); border-radius: 10px; border-left: 3px solid var(--gold); margin-bottom: 10px; }
+  .cl-meta { display: flex; justify-content: space-between; margin-bottom: 7px; }
+  .cl-ver { font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--gold); font-size: 13px; }
+  .cl-date { font-size: 11px; color: var(--muted); }
+  .cl-text { font-size: 12px; color: #ccc; line-height: 1.7; }
+
+  .cloak-form { display: flex; flex-direction: column; gap: 10px; }
+  .cloak-field {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 14px; font-family: 'Raleway', sans-serif; font-size: 13px;
+    color: var(--text); outline: none; transition: border-color 0.2s; width: 100%;
+  }
+  .cloak-field:focus { border-color: var(--gold); }
+  .cloak-field::placeholder { color: var(--muted); }
+  .cloak-row { display: flex; gap: 8px; }
+  .cloak-action {
+    flex: 1; padding: 10px; border-radius: 8px;
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 12px;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .cloak-action.apply { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #0a0907; }
+  .cloak-action.reset { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .cloak-action.reset:hover { border-color: var(--gold); color: var(--gold); }
+  .subsection-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); font-weight: 700; margin: 14px 0 8px; }
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .preset-chip {
+    padding: 8px 10px; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; font-size: 12px; color: var(--text); cursor: pointer;
+    transition: all 0.2s; text-align: center; font-weight: 600;
+  }
+  .preset-chip:hover { border-color: var(--gold); color: var(--gold); background: var(--gold-dim); }
+
+  /* ── Status bar ── */
+  .statusbar { height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-top: 1px solid var(--border); background: var(--surface); font-size: 11px; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 6px #4ade80; flex-shrink: 0; }
+  .statusbar-right { margin-left: auto; }
+
+  /* ── Launch Modal (pick game) ── */
+  .launch-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+    z-index: 900; align-items: center; justify-content: center;
+  }
+  .launch-modal.active { display: flex; animation: fadeIn 0.2s ease; }
+
+  .launch-modal-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px; width: 400px; max-width: 92vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7), 0 0 40px rgba(184,134,72,0.1);
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .launch-modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .launch-modal-title-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .launch-modal-label { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: var(--muted); font-weight: 700; }
+  .launch-modal-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 22px; color: var(--text); }
+  .launch-modal-title span { color: var(--gold); }
+  .icon-btn {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+    width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s; flex-shrink: 0;
+  }
+  .icon-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .launch-modal-actions { display: flex; gap: 10px; }
+  .launch-btn {
+    flex: 1; padding: 14px; border-radius: 10px; border: none; cursor: pointer;
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 13px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s; letter-spacing: 0.5px;
+  }
+  .launch-btn.play { background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #0a0907; }
+  .launch-btn.play:hover { opacity: 0.88; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(184,134,72,0.35); }
+  .launch-btn.fullscreen { background: transparent; border: 1px solid var(--border); color: var(--text); }
+  .launch-btn.fullscreen:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-1px); }
+
+  /* ── Game Player Modal ── */
+  .player-modal {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.95); backdrop-filter: blur(10px);
+    z-index: 950; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0;
+  }
+  .player-modal.active { display: flex; animation: fadeIn 0.2s ease; }
+
+  .player-bar {
+    width: 100%; max-width: 960px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 12px 12px 0 0;
+    gap: 10px;
+  }
+  .player-bar-title {
+    font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 14px; color: var(--text);
+  }
+  .player-bar-title span { color: var(--gold); }
+  .player-bar-actions { display: flex; gap: 8px; }
+
+  .player-frame-wrap {
+    width: 100%; max-width: 960px;
+    aspect-ratio: 16 / 10;
+    background: #000;
+    border: 1px solid var(--border);
+    border-radius: 0 0 12px 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .player-frame-wrap iframe {
+    width: 100%; height: 100%; border: none; display: block;
+  }
+
+  /* ── Toast ── */
+  .toast { position: fixed; bottom: 50px; right: 20px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: #0a0907; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 13px; z-index: 9999; display: none; box-shadow: 0 4px 20px rgba(184,134,72,0.4); }
+  .toast.show { display: block; animation: slideUp 0.3s ease; }
+
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="topbar">
+    <div>
+      <span class="wordmark">eclipse<span>.</span></span>
+      <span class="lite-badge">Lite</span>
+    </div>
+    <div class="topbar-right">
+      <button class="quick-cloak-btn" id="quickCloakBtn" title="Emergency Cloak">
+        <i class="fa-solid fa-moon"></i>
+      </button>
+      <div class="clock">
+        <span class="time" id="clockTime">--:--</span>
+        <span id="clockDate">--- --</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="body-row">
+
+    <!-- Games -->
+    <div class="games-side">
+      <div class="games-toolbar">
+        <i class="fa-solid fa-gamepad" style="color:var(--gold);font-size:16px;"></i>
+        <input class="games-search" id="gameSearch" type="text" placeholder="Search games..." autocomplete="off" />
+        <span class="games-count" id="gamesCount"></span>
+      </div>
+      <div class="games-grid-wrap">
+        <div class="games-grid" id="gamesGrid"></div>
+      </div>
+    </div>
+
+    <!-- Right panel -->
+    <div class="right-panel">
+      <div class="panel-tab-bar">
+        <button class="panel-tab active" data-tab="changelog">Changelog</button>
+        <button class="panel-tab" data-tab="cloak">Cloak</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="tab-content active" id="tab-changelog">
+          <div class="cl-item">
+            <div class="cl-meta"><span class="cl-ver">v2 Lite</span><span class="cl-date">Mar 2026</span></div>
+            <p class="cl-text">• Eclipse Lite released<br>• Lighter, faster layout<br>• No video background<br>• Games page built-in</p>
+          </div>
+          <div class="cl-item">
+            <div class="cl-meta"><span class="cl-ver">v2</span><span class="cl-date">Feb 4, 2026</span></div>
+            <p class="cl-text">• Added more games<br>• Movies now working<br>• Updated credits</p>
+          </div>
+          <div class="cl-item">
+            <div class="cl-meta"><span class="cl-ver">v1.2.0</span><span class="cl-date">Dec 8, 2024</span></div>
+            <p class="cl-text">• Bookmarks feature<br>• Tab cloaking<br>• Main menu overlay<br>• Optimized layout</p>
+          </div>
+          <div class="cl-item">
+            <div class="cl-meta"><span class="cl-ver">v1.1.0</span><span class="cl-date">Dec 8, 2024</span></div>
+            <p class="cl-text">• Games page<br>• Improved search<br>• Proxy routing fixes</p>
+          </div>
+          <div class="cl-item">
+            <div class="cl-meta"><span class="cl-ver">v1.0.0</span><span class="cl-date">Dec 7, 2024</span></div>
+            <p class="cl-text">• Initial release<br>• Basic proxy<br>• Quick access links</p>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-cloak">
+          <div class="cloak-form">
+            <input type="text" id="cloakTitle" class="cloak-field" placeholder="Tab title..." />
+            <input type="text" id="cloakFavicon" class="cloak-field" placeholder="Favicon URL..." />
+            <div class="cloak-row">
+              <button class="cloak-action apply" id="applyCloakBtn">Apply</button>
+              <button class="cloak-action reset" id="resetCloakBtn">Reset</button>
+            </div>
+          </div>
+          <div class="subsection-label">Presets</div>
+          <div class="preset-grid">
+            <div class="preset-chip" data-title="Google" data-favicon="https://www.google.com/favicon.ico">Google</div>
+            <div class="preset-chip" data-title="Google Docs" data-favicon="https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico">Docs</div>
+            <div class="preset-chip" data-title="Google Classroom" data-favicon="https://ssl.gstatic.com/classroom/favicon.png">Classroom</div>
+            <div class="preset-chip" data-title="Canvas" data-favicon="https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico">Canvas</div>
+            <div class="preset-chip" data-title="Gmail" data-favicon="https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico">Gmail</div>
+            <div class="preset-chip" data-title="Google Drive" data-favicon="https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png">Drive</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="statusbar">
+    <div class="status-dot"></div>
+    <span>Connected</span>
+    <span>•</span>
+    <span id="statusGame">eclipse lite.</span>
+    <span class="statusbar-right" id="statusTime"></span>
+  </footer>
+
+</div>
+
+<!-- Launch Modal -->
+<div class="launch-modal" id="launchModal">
+  <div class="launch-modal-box">
+    <div class="launch-modal-header">
+      <div class="launch-modal-title-wrap">
+        <span class="launch-modal-label">Select Option</span>
+        <div class="launch-modal-title" id="launchModalTitle">Game<span>.</span></div>
+      </div>
+      <button class="icon-btn" id="launchModalClose" title="Close"><i class="fa-solid fa-times"></i></button>
+    </div>
+    <div class="launch-modal-actions">
+      <button class="launch-btn play" id="launchPlay">
+        <i class="fa-solid fa-play"></i> Play
+      </button>
+      <button class="launch-btn fullscreen" id="launchFullscreen">
+        <i class="fa-solid fa-expand"></i> Fullscreen
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Game Player Modal -->
+<div class="player-modal" id="playerModal">
+  <div class="player-bar">
+    <div class="player-bar-title" id="playerBarTitle">Game<span>.</span></div>
+    <div class="player-bar-actions">
+      <button class="icon-btn" id="playerFullscreen" title="Fullscreen"><i class="fa-solid fa-expand"></i></button>
+      <button class="icon-btn" id="playerClose" title="Close"><i class="fa-solid fa-times"></i></button>
+    </div>
+  </div>
+  <div class="player-frame-wrap" id="playerFrameWrap">
+    <iframe id="gameFrame" src="" allowfullscreen></iframe>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAMES = [
+  "1","10-minutes-till-dawn","2048-cupcakes","9007199254740992","99-balls",
+  "a-small-world-cup","achievement-unlocked","animal-crossing-wild-world",
+  "aqua-park-io","backrooms-2d","backrooms-3d","bacon-may-die","bad-icecream",
+  "bad-icecream-2","bad-icecream-3","bad-parenting","bad-piggies","baldis-basics",
+  "ball-maze","basket-random","basketball-legends","basketball-stars","battle-karts",
+  "big-flappy-tower-tiny-square","big-ice-tower-tiny-square","big-neon-tower-tiny-square",
+  "big-tower-tiny-square-2","block-blast","block-blast-2","blood-money","bloxorz",
+  "brawl-stars","buckshot-roulette","burrito-bison-launch-alibre","celeste","celeste-2",
+  "cluster-rush","cookie-clicker","core-ball","crazy-cars","crazy-cattle-3d",
+  "crossy-road","deltarune","drift-boss","drive-mad","duck-life","duck-life-2",
+  "duck-life-3","eggy-car","fire-boy-and-water-girl","flappy-bird","fnaf","fnaf-2",
+  "fnaf-3","fnaw","free-rider","funny-shooter-2","geometry-dash-3d","granny",
+  "grow-a-garden","gta-2","happy-wheels","hextris","learn-to-fly","learn-to-fly-2",
+  "learn-to-fly-3","minecraft-1.5.2","minecraft-indev","minecraft-parkour",
+  "minecraft-tower-defence","minecraft-zeta-client","motox3m","motox3m-2","motox3m-3",
+  "motox3m-spookyland","motox3m-winter","plants-vs-zombies","retro-bowl","short-life",
+  "slither-io","slope-3","slow-roads","snow-rider-3d","soccer-random","subway-surfers",
+  "super-hot","the-binding-of-isaac","the-legend-of-zelda-the-minish-cap",
+  "the-worlds-hardest-game","tiny-fishing","ultrakill","vex","vex-2","vex-3",
+  "vex-6","vex-7","vex-8","volly-random","word-wonders","wordle","yohoho-io",
+  "you-vs-100-skibidi-toilets","zombocalypse-2"
+];
+
+// ── Clock ──────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const day = String(now.getDate()).padStart(2,'0');
+  const month = now.toLocaleString('en-US', { month: 'short' });
+  document.getElementById('clockTime').textContent = `${h}:${m}`;
+  document.getElementById('clockDate').textContent = `${day} ${month}`;
+  document.getElementById('statusTime').textContent = `${h}:${m}`;
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ── Toast ──────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.innerHTML = '<i class="fa-solid fa-check"></i> ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Panel tabs ─────────────────────────────────────────
+document.querySelectorAll('.panel-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Games ──────────────────────────────────────────────
+function toDisplayName(slug) {
+  return slug.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function renderGames(list) {
+  const grid = document.getElementById('gamesGrid');
+  document.getElementById('gamesCount').textContent = list.length + ' games';
+  if (!list.length) { grid.innerHTML = '<div class="games-empty">No games found.</div>'; return; }
+  grid.innerHTML = list.map(slug => `
+    <div class="game-card" onclick="openLaunchModal('${slug}')">
+      <i class="fa-solid fa-gamepad"></i>
+      ${toDisplayName(slug)}
+    </div>
+  `).join('');
+}
+
+renderGames(GAMES);
+document.getElementById('gameSearch').addEventListener('input', function () {
+  renderGames(GAMES.filter(s => s.includes(this.value.toLowerCase())));
+});
+
+// ── Launch Modal ───────────────────────────────────────
+let currentSlug = '';
+
+function openLaunchModal(slug) {
+  currentSlug = slug;
+  const name = toDisplayName(slug);
+  document.getElementById('launchModalTitle').innerHTML = name + '<span>.</span>';
+  document.getElementById('launchModal').classList.add('active');
+}
+
+function closeLaunchModal() {
+  document.getElementById('launchModal').classList.remove('active');
+}
+
+document.getElementById('launchModalClose').addEventListener('click', closeLaunchModal);
+document.getElementById('launchModal').addEventListener('click', e => {
+  if (e.target === document.getElementById('launchModal')) closeLaunchModal();
+});
+
+// Play in iframe modal
+document.getElementById('launchPlay').addEventListener('click', () => {
+  if (!currentSlug) return;
+  closeLaunchModal();
+  openPlayerModal(currentSlug);
+});
+
+// Fullscreen in new tab
+document.getElementById('launchFullscreen').addEventListener('click', () => {
+  if (!currentSlug) return;
+  window.open(`/games/${currentSlug}.html`, '_blank');
+  closeLaunchModal();
+});
+
+// ── Player Modal ───────────────────────────────────────
+function openPlayerModal(slug) {
+  const name = toDisplayName(slug);
+  document.getElementById('playerBarTitle').innerHTML = name + '<span style="color:var(--gold)">.</span>';
+  document.getElementById('gameFrame').src = `/games/${slug}.html`;
+  document.getElementById('statusGame').textContent = '▶ ' + name;
+  document.getElementById('playerModal').classList.add('active');
+}
+
+function closePlayerModal() {
+  document.getElementById('playerModal').classList.remove('active');
+  document.getElementById('gameFrame').src = '';
+  document.getElementById('statusGame').textContent = 'eclipse lite.';
+}
+
+document.getElementById('playerClose').addEventListener('click', closePlayerModal);
+
+document.getElementById('playerFullscreen').addEventListener('click', () => {
+  const wrap = document.getElementById('playerFrameWrap');
+  if (wrap.requestFullscreen) wrap.requestFullscreen();
+  else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('playerModal').classList.contains('active')) closePlayerModal();
+    else closeLaunchModal();
+  }
+});
+
+// ── Tab Cloaking ───────────────────────────────────────
+const origTitle = document.title;
+const getFaviconEl = () => {
+  let el = document.querySelector('link[rel="icon"]');
+  if (!el) { el = document.createElement('link'); el.rel = 'icon'; document.head.appendChild(el); }
+  return el;
+};
+
+const cloakPresets = [
+  { title: "Google",           favicon: "https://www.google.com/favicon.ico" },
+  { title: "Google Docs",      favicon: "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" },
+  { title: "Google Classroom", favicon: "https://ssl.gstatic.com/classroom/favicon.png" },
+  { title: "Canvas",           favicon: "https://du11hjcvx0uqb.cloudfront.net/dist/images/favicon-e10d657a73.ico" },
+  { title: "Gmail",            favicon: "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" },
+  { title: "Drive",            favicon: "https://ssl.gstatic.com/images/branding/product/1x/drive_2020q4_32dp.png" },
+];
+
+document.querySelectorAll('.preset-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const t = chip.dataset.title, f = chip.dataset.favicon;
+    document.title = t; getFaviconEl().href = f;
+    document.getElementById('cloakTitle').value = t;
+    document.getElementById('cloakFavicon').value = f;
+    localStorage.setItem('cloakTitle', t);
+    localStorage.setItem('cloakFavicon', f);
+    showToast('Cloaked as ' + t);
+  });
+});
+
+document.getElementById('applyCloakBtn').addEventListener('click', () => {
+  const t = document.getElementById('cloakTitle').value.trim();
+  const f = document.getElementById('cloakFavicon').value.trim();
+  if (t) { document.title = t; localStorage.setItem('cloakTitle', t); }
+  if (f) { getFaviconEl().href = f; localStorage.setItem('cloakFavicon', f); }
+  showToast('Cloak applied!');
+});
+
+document.getElementById('resetCloakBtn').addEventListener('click', () => {
+  document.title = origTitle;
+  getFaviconEl().href = '';
+  document.getElementById('cloakTitle').value = '';
+  document.getElementById('cloakFavicon').value = '';
+  localStorage.removeItem('cloakTitle');
+  localStorage.removeItem('cloakFavicon');
+  showToast('Cloak removed.');
+});
+
+document.getElementById('quickCloakBtn').addEventListener('click', () => {
+  const p = cloakPresets[Math.floor(Math.random() * cloakPresets.length)];
+  document.title = p.title; getFaviconEl().href = p.favicon;
+  localStorage.setItem('cloakTitle', p.title);
+  localStorage.setItem('cloakFavicon', p.favicon);
+  showToast('Quick cloaked as ' + p.title);
+});
+
+const sc = localStorage.getItem('cloakTitle'), sf = localStorage.getItem('cloakFavicon');
+if (sc) { document.title = sc; document.getElementById('cloakTitle').value = sc; }
+if (sf) { getFaviconEl().href = sf; document.getElementById('cloakFavicon').value = sf; }
+</script>
+</body>
+</html>
